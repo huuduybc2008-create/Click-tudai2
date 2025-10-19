@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Game: Click Tứ Đại Súc Vật</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #2d3436;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+    #score, #timer {
+      font-size: 1.5rem;
+      margin: 5px 0;
+    }
+    button {
+      background-color: #0984e3;
+      border: none;
+      color: white;
+      padding: 15px 40px;
+      font-size: 1.3rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background-color: #74b9ff;
+      transform: scale(1.05);
+    }
+    #restart {
+      display: none;
+      background-color: #55efc4;
+      color: #2d3436;
+    }
+    #playerInput {
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #b2bec3;
+      font-size: 1rem;
+    }
+    #leaderboard {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 15px 25px;
+      border-radius: 12px;
+      width: 300px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    #leaderboard h2 {
+      margin-bottom: 10px;
+      color: #0984e3;
+    }
+    ol {
+      padding-left: 20px;
+      text-align: left;
+    }
+    li {
+      font-size: 1.1rem;
+      margin: 3px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 Click Tứ Đại Súc Vật 12A2</h1>
+
+  <div id="playerInput">
+    <input type="text" id="playerName" placeholder="Nhập tên đi ku..." />
+    <button id="startBtn">Zô</button>
+  </div>
+
+  <div id="gameArea" style="display: none;">
+    <div id="score">Điểm: 0</div>
+    <div id="timer">Thời gian: 10s</div>
+    <button id="clickBtn">Bấm nhanh đi thg nguuu!</button>
+    <button id="restart">Chơi lại đi dume</button>
+  </div>
+
+  <div id="leaderboard">
+    <h2>🏆 Bảng xếp hạng vippro</h2>
+    <ol id="scoreList"></ol>
+  </div>
+
+  <script>
+    let score = 0;
+    let timeLeft = 10;
+    let playing = false;
+    let player = "";
+    const scoreDisplay = document.getElementById("score");
+    const timerDisplay = document.getElementById("timer");
+    const clickBtn = document.getElementById("clickBtn");
+    const restartBtn = document.getElementById("restart");
+    const scoreList = document.getElementById("scoreList");
+    const startBtn = document.getElementById("startBtn");
+    const playerInputDiv = document.getElementById("playerInput");
+    const playerNameInput = document.getElementById("playerName");
+    const gameArea = document.getElementById("gameArea");
+
+    let leaderboard = JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+    startBtn.onclick = () => {
+      player = playerNameInput.value.trim();
+      if (player === "") {
+        alert("Vui lòng nhập tên người chơi!");
+        return;
+      }
+      playerInputDiv.style.display = "none";
+      gameArea.style.display = "block";
+    };
+
+    clickBtn.onclick = () => {
+      if (!playing) startGame();
+      else {
+        score++;
+        scoreDisplay.textContent = `Điểm: ${score}`;
+      }
+    };
+
+    restartBtn.onclick = () => {
+      resetGame();
+    };
+
+    function startGame() {
+      playing = true;
+      score = 0;
+      timeLeft = 10;
+      scoreDisplay.textContent = "Điểm: 0";
+      timerDisplay.textContent = "Thời gian: 10s";
+      clickBtn.textContent = "Click!";
+      const timer = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = `Thời gian: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      playing = false;
+      clickBtn.style.display = "none";
+      restartBtn.style.display = "inline-block";
+      alert(`🎉 Hết giờ, ${player}! Bạn đạt ${score} điểm!`);
+
+      leaderboard.push({ name: player, score: score });
+      leaderboard.sort((a, b) => b.score - a.score);
+      leaderboard = leaderboard.slice(0, 5);
+      localStorage.setItem("leaderboard", JSON.stringify(leaderboard));
+      renderLeaderboard();
+    }
+
+    function resetGame() {
+      score = 0;
+      timeLeft = 10;
+      playing = false;
+      scoreDisplay.textContent = "Điểm: 0";
+      timerDisplay.textContent = "Thời gian: 10s";
+      clickBtn.style.display = "inline-block";
+      restartBtn.style.display = "none";
+    }
+
+    function renderLeaderboard() {
+      scoreList.innerHTML = "";
+      leaderboard.forEach((entry, i) => {
+        const li = document.createElement("li");
+        li.textContent = `${i + 1}. ${entry.name} — ${entry.score} điểm`;
+        scoreList.appendChild(li);
+      });
+    }
+
+    renderLeaderboard();
+  </script>
+</body>
+</html>
